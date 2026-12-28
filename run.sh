@@ -38,6 +38,19 @@ NEUROBENCH=f9c0b4f495558f6dae0de304286d0a81de89020c
 export W TENURE STALL
 mkdir -p $W data results
 
+# Background load changes the results a lot, see README. Waits up to 15 minutes.
+check_idle() {
+  [ "${FORCE:-}" = 1 ] && return
+  local try
+  for try in $(seq 90); do
+    awk '{ exit $1 > 1.5 }' /proc/loadavg && return
+    [ "$try" = 1 ] && echo "Waiting for an idle machine (load $(cut -d' ' -f1 /proc/loadavg))" >&2
+    sleep 10
+  done
+  echo "Still busy, giving up (FORCE=1 to run anyway)" >&2
+  return 1
+}
+
 check_cores() {
   local c
   for c in "$@"; do
@@ -97,6 +110,7 @@ paper() {
 check() { $W/venv/bin/python scripts/check_solutions.py $W/neurobench | tee results/neurobench_targets.md; }
 
 tune() {
+  check_idle
   local t s n d i
   for t in 2 4 6 8 10 20 30; do for s in 10000 100000 1000000; do
     for n in 250 500 1000; do for d in $DENSITIES; do for i in 5 6 7 8 9; do
@@ -124,6 +138,7 @@ reference() {
 }
 
 dwave() {
+  check_idle
   check_cores "$FAST_CORE"
   local env
   for env in venv-dwave-1.1.0 venv; do
@@ -132,6 +147,7 @@ dwave() {
 }
 
 timeout() {
+  check_idle
   check_cores "$FAST_CORE"
   taskset -c "$FAST_CORE" $W/venv-dwave-1.1.0/bin/python -W ignore scripts/dwave_timeout.py $W/instances > results/dwave_timeout.md
 }
@@ -145,6 +161,7 @@ series() {
 }
 
 zero() {
+  check_idle
   check_cores "$FAST_CORE" $SLOW_CORE
   series "$FAST_CORE" zero "$DENSITIES" 0.1 20 5 | gzip -9n > data/zero-fast.txt.gz
   series "$FAST_CORE" greedy "$DENSITIES" 0.1 20 5 | gzip -9n > data/greedy-fast.txt.gz
@@ -157,6 +174,7 @@ zero() {
 }
 
 random() {
+  check_idle
   check_cores "$FAST_CORE" $SLOW_CORE
   local r
   for r in $RANDOM_REPEATS; do

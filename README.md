@@ -28,9 +28,9 @@ Our CPU is newer than the one in the paper, so the more useful number is how muc
 
 **Random start is the closer match to the paper**, which used five initial points per instance. x = 0 is a natural default that needs no knowledge of the problem, but it suits this one: it violates no constraint.
 
-**The random-start values hold for an idle machine only.** In earlier runs with background load (not in `data/`), the solver needed 190 to 320 instead of about 110 microseconds to reach Loihi 2's 1 ms quality at 1000 variables. That lowers the 9 to between 3 and 5. Starting from x = 0 was hardly affected (up to 32 instead of 29 microseconds).
+**These factors hold for an idle machine only.** We repeated the timed steps from a fresh clone while other programs kept the same machine busy (load average 10 to 12 at the start, 20 logical cores). The own solver was still ahead of Loihi 2 in all six cases, but at 1 ms and 1000 variables the 9 dropped to 2.4 and the 35 to 20. All tables of that run: [results/tables_busy_machine.md](results/tables_busy_machine.md).
 
-Random start: five repeats of 100 runs per size, given as a range above and as the lowest value here. No run of either kind was still without a solution after a third of a millisecond.
+Random start: five repeats of 100 runs per size, given as a range above and as the lowest value here. On the idle machine no run of either kind was still without a solution after a third of a millisecond; on the busy one, 34 of 500 random starts were, at 1000 variables.
 
 **Energy, calculated.** The paper compares average power at equal run time (37 times lower on average). We ask a different question: how much energy until the CPU reaches the quality Loihi 2 has at its limit? With the paper's power figures and an assumed threefold slowdown for the older CPU, the CPU needs this multiple of Loihi 2's energy (below 1 the CPU needs less):
 
@@ -39,7 +39,7 @@ Random start: five repeats of 100 runs per size, given as a range above and as t
 | 1 ms | 250 / 500 / 1000 | 1.7 / 4.5 / 11.8 | 0.7 / 1.7 / 2.9 |
 | 10 ms | 250 / 500 / 1000 | 0.2 / 0.5 / 1.3 | 0.1 / 0.3 / 0.7 |
 
-Loihi 2 is charged for the whole limit, because the paper does not say when it reached its final quality. If it got there earlier, the comparison is less favourable to the CPU. With background load as above, the 11.8 becomes 19 to 34. On an efficiency core of the same CPU, with the same threefold factor, the values go up to 4.3 (x = 0) and 19.6 (random start). All values scale with the assumed factor, which may be too small (see below).
+Loihi 2 is charged for the whole limit, because the paper does not say when it reached its final quality. If it got there earlier, the comparison is less favourable to the CPU. For random start the table shows the highest of the five repeats. On the busy machine the values are higher, up to 5.1 for x = 0 and 43 for random start. On an efficiency core of the same CPU, with the same threefold factor, the values go up to 4.3 (x = 0) and 19.6 (random start). All values scale with the assumed factor, which may be too small (see below).
 
 All tables, including values per instance: [results/tables.md](results/tables.md).
 
@@ -47,7 +47,7 @@ All tables, including values per instance: [results/tables.md](results/tables.md
 
 Before the first run we wrote down what would count (not independently timestamped).
 
-**Energy.** At 1 ms the CPU was to need less energy than Loihi 2 at all three sizes. By our calculation it needs less only at 250 variables from x = 0. In the other five 1 ms cases Loihi 2 keeps an energy advantage.
+**Energy.** At 1 ms the CPU was to need less energy than Loihi 2 at all three sizes. By our calculation it needs less only at 250 variables from x = 0, and on the busy machine not even there. In the other five 1 ms cases Loihi 2 keeps an energy advantage.
 
 **Validity check.** The tabu solver used in the paper, from D-Wave Samplers 1.1.0, had to fail here as it does in the paper, where it finds nothing useful at 1 ms for 500 and 1000 variables. **It did not fail here**; its gaps were 19.5 and 27.3 %. By our own rule the two set-ups are therefore not shown to be comparable.
 
@@ -58,7 +58,7 @@ Two later observations speak for comparability:
 
 These 600 s references are 5 % (500 variables) and 9 % (1000 variables) weaker than our best known solutions. The authors suspect part of this: they "hypothesize that the smaller instances, with 500 variables, have a stronger BKS compared to the larger ones with 1000 variables". If their references are like ours, Loihi 2's gaps at 1 ms would be about 28 and 32 % on our scale instead of 24 and 25 %.
 
-**A possible reason for the failures in the paper:** D-Wave's tabu starts its clock before it computes the initial move values and checks it only between iterations. If the limit is over by then, it returns the start state unchanged, and a random start state has a large positive cost, which the paper's metric counts as a 100 % gap. This can be shown by setting the limit to 0 ([results/dwave_timeout.md](results/dwave_timeout.md)), and in the same test it also happened in 4 of 10 calls at 1 ms with 1000 variables, though in none of the 25 calls of the main series. We cannot tell whether it is what happened on the authors' machine. If it did, computing the initial values must have taken more than 10 ms there with 1000 variables, against roughly 1.5 to 3 ms here (separate short tests, not in `data/`). That suggests their machine was more than three times slower at this step. If the same held for our solver, the energy values above would rise accordingly and the 9-fold margin for random start would shrink or vanish.
+**A possible reason for the failures in the paper:** D-Wave's tabu starts its clock before it computes the initial move values and checks it only between iterations. If the limit is over by then, it returns the start state unchanged, and a random start state has a large positive cost, which the paper's metric counts as a 100 % gap. This can be shown by setting the limit to 0 ([results/dwave_timeout.md](results/dwave_timeout.md)), and in the same test it also happened in 4 of 10 calls at 1 ms with 1000 variables. That depends on timing: it did not happen in the 25 calls of the main series, nor in a repeat of the test. We cannot tell whether it is what happened on the authors' machine. If it did, computing the initial values must have taken more than 10 ms there with 1000 variables, against roughly 1.5 to 3 ms here (separate short tests, not in `data/`). That suggests their machine was more than three times slower at this step. If the same held for our solver, the energy values above would rise accordingly and the 9-fold margin for random start would shrink or vanish.
 
 ## What this does not show
 
@@ -80,7 +80,7 @@ That these targets can be beaten was known before: see [issue 8](https://github.
 
 ## Reproduce
 
-Needs Linux on x86-64 with AVX2, gcc, [uv](https://docs.astral.sh/uv/), pdftocairo (poppler), curl, and for the report Java with the Clojure CLI. Set the core numbers at the top of `run.sh` for your CPU and leave the machine idle during timed steps.
+Needs Linux on x86-64 with AVX2, gcc, [uv](https://docs.astral.sh/uv/), pdftocairo (poppler), curl, and for the report Java with the Clojure CLI. Set the core numbers at the top of `run.sh` for your CPU and leave the machine idle during timed steps. They wait up to 15 minutes for the load to drop and then stop with an error; `FORCE=1` skips that.
 
 ```
 ./run.sh all        # everything, about 46 minutes
