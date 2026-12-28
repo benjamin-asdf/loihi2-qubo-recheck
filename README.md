@@ -30,7 +30,7 @@ Our CPU is newer than the one in the paper, so the more useful number is how muc
 
 **These factors hold for an idle machine only.** We repeated the timed steps from a fresh clone while other programs kept the same machine busy (load average 10 to 12 at the start, 20 logical cores). The own solver was still ahead of Loihi 2 in all six cases, but at 1 ms and 1000 variables the 9 dropped to 2.4 and the 35 to 20. All tables of that run: [results/tables_busy_machine.md](results/tables_busy_machine.md).
 
-Random start: five repeats of 100 runs per size, given as a range above and as the lowest value here. On the idle machine no run of either kind was still without a solution after a third of a millisecond; on the busy one, 34 of 500 random starts were, at 1000 variables.
+Random start: five repeats of 100 runs per size, given as a range above and as the lowest value here. On the idle machine no run of either kind was still without a solution after a third of a millisecond; on the busy one, 34 of 500 random starts were at 1000 variables and 4 of 500 at 500 variables.
 
 **Energy, calculated.** The paper compares average power at equal run time (37 times lower on average). We ask a different question: how much energy until the CPU reaches the quality Loihi 2 has at its limit? With the paper's power figures and an assumed threefold slowdown for the older CPU, the CPU needs this multiple of Loihi 2's energy (below 1 the CPU needs less):
 
@@ -83,7 +83,7 @@ That these targets can be beaten was known before: see [issue 8](https://github.
 Needs Linux on x86-64 with AVX2, gcc, [uv](https://docs.astral.sh/uv/), pdftocairo (poppler), curl, and for the report Java with the Clojure CLI. Set the core numbers at the top of `run.sh` for your CPU and leave the machine idle during timed steps. They wait up to 15 minutes for the load to drop and then stop with an error; `FORCE=1` skips that.
 
 ```
-./run.sh all        # everything, about 46 minutes
+./run.sh all        # everything, about 46 minutes plus waiting for the load to drop
 ./run.sh report     # only rebuild the tables from the data in this repository
 ```
 
