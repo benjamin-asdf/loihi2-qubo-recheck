@@ -151,6 +151,8 @@ zero() {
   series "$FAST_CORE" zero 15 1 5 9 | gzip -9n > data/zero-long.txt.gz
   if [ -n "$SLOW_CORE" ]; then
     series "$SLOW_CORE" zero "$DENSITIES" 0.1 20 5 | gzip -9n > data/zero-slow.txt.gz
+  else
+    rm -f data/zero-slow.txt.gz   # otherwise the report would mix in our values
   fi
 }
 
@@ -162,6 +164,8 @@ random() {
   done | gzip -9n > data/random-fast.txt.gz
   if [ -n "$SLOW_CORE" ]; then
     series "$SLOW_CORE" random 15 0.1 20 5 | gzip -9n > data/random-slow.txt.gz
+  else
+    rm -f data/random-slow.txt.gz
   fi
 }
 
